@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HM Plan">
+<meta name="theme-color" content="#0a0f1a">
+<title>Melbourne HM · Sub 2:00</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  background: #0a0f1a;
+  color: #e2e8f0;
+  font-family: -apple-system, 'Helvetica Neue', sans-serif;
+  min-height: 100vh;
+  padding-bottom: 40px;
+}
+.header {
+  background: linear-gradient(180deg, #0d1321 0%, #0a0f1a 100%);
+  border-bottom: 1px solid #1a2234;
+  padding: 52px 16px 16px;
+  text-align: center;
+}
+.race-label { font-size: 10px; letter-spacing: 3px; color: #6366f1; text-transform: uppercase; margin-bottom: 4px; }
+.race-title { font-size: 28px; font-weight: 800; color: #f1f5f9; letter-spacing: -1px; margin-bottom: 4px; }
+.race-sub { font-size: 12px; color: #4a5568; margin-bottom: 16px; }
+.stats-row { display: flex; gap: 8px; justify-content: center; margin-bottom: 14px; }
+.stat-box { background: #111827; border: 1px solid #1a2234; border-radius: 10px; padding: 10px 0; text-align: center; flex: 1; }
+.stat-num { font-size: 26px; font-weight: 800; color: #6366f1; line-height: 1; font-variant-numeric: tabular-nums; }
+.stat-label { font-size: 9px; color: #4a5568; letter-spacing: 2px; text-transform: uppercase; margin-top: 3px; }
+.progress-track { background: #1a2234; border-radius: 4px; height: 6px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, #6366f1, #c084fc); border-radius: 4px; }
+.progress-labels { display: flex; justify-content: space-between; font-size: 9px; color: #374151; margin-top: 4px; }
+.today-banner { margin: 10px 16px 0; background: #0d1321; border: 1px solid #6366f1; border-radius: 12px; padding: 12px 14px; display: none; }
+.today-top { font-size: 9px; letter-spacing: 2px; color: #6366f1; text-transform: uppercase; margin-bottom: 4px; }
+.today-session { font-size: 16px; font-weight: 700; }
+.today-date { font-size: 11px; color: #4a5568; margin-top: 2px; }
+.section { padding: 14px 16px 0; }
+.section-title { font-size: 9px; letter-spacing: 3px; color: #64748b; text-transform: uppercase; margin-bottom: 8px; }
+.pace-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pace-card { background: #0d1321; border: 1px solid #1a2234; border-radius: 8px; padding: 8px 10px; }
+.pace-type { font-size: 10px; color: #4a5568; margin-bottom: 2px; }
+.pace-val { font-size: 13px; font-weight: 700; color: #fbbf24; }
+.pace-note { font-size: 10px; color: #374151; margin-top: 2px; }
+.phase-block { margin-bottom: 8px; }
+.phase-header { display: flex; align-items: center; background: #0d1321; border: 1px solid #1a2234; border-radius: 10px; padding: 12px 14px; cursor: pointer; user-select: none; }
+.phase-dot { width: 10px; height: 10px; border-radius: 50%; margin-right: 10px; flex-shrink: 0; }
+.phase-name { font-size: 9px; color: #94a3b8; letter-spacing: 2px; text-transform: uppercase; }
+.phase-label { font-size: 15px; font-weight: 700; color: #f1f5f9; }
+.phase-count { margin-left: auto; font-size: 11px; color: #94a3b8; margin-right: 8px; }
+.chevron { color: #374151; font-size: 12px; transition: transform 0.2s; }
+.chevron.open { transform: rotate(180deg); }
+.weeks-wrap { margin-top: 3px; display: none; flex-direction: column; gap: 3px; }
+.weeks-wrap.open { display: flex; }
+.week-row { background: #080d14; border: 1px solid #0d1321; border-radius: 8px; overflow: hidden; }
+.week-row.current { border-color: #6366f1; }
+.week-header { display: flex; align-items: center; padding: 10px 12px; cursor: pointer; user-select: none; }
+.week-num { font-size: 11px; font-weight: 700; color: #64748b; min-width: 44px; }
+.week-num.cur { color: #6366f1; }
+.week-dates { font-size: 11px; color: #94a3b8; flex: 1; }
+.badge { font-size: 8px; padding: 2px 5px; border-radius: 3px; border: 1px solid; letter-spacing: 1px; text-transform: uppercase; font-weight: 700; margin-top: 3px; display: inline-block; }
+.badge-c { background: #071a07; border-color: #166534; color: #4ade80; }
+.badge-b { background: #1a0f00; border-color: #92400e; color: #fbbf24; }
+.badge-r { background: #1a0505; border-color: #7f1d1d; color: #f87171; }
+.wchev { color: #1e293b; font-size: 11px; transition: transform 0.2s; }
+.wchev.open { transform: rotate(180deg); }
+.sessions { display: none; grid-template-columns: 1fr 1fr; gap: 4px; padding: 0 4px 4px; }
+.sessions.open { display: grid; }
+.scard { border-radius: 6px; padding: 9px 10px; border: 1px solid; }
+.scard-day { font-size: 8px; letter-spacing: 2px; color: #2d3748; margin-bottom: 1px; }
+.scard-date { font-size: 9px; color: #374151; margin-bottom: 5px; }
+.scard-text { font-size: 12px; font-weight: 600; line-height: 1.3; }
+.s-easy { background: #0a0f1a; border-color: #1a2234; }
+.s-easy .scard-text { color: #94a3b8; }
+.s-interval { background: #09091f; border-color: #2d2b6b; }
+.s-interval .scard-text { color: #818cf8; }
+.s-tempo { background: #110d00; border-color: #78350f; }
+.s-tempo .scard-text { color: #fbbf24; }
+.s-shakeout { background: #041410; border-color: #064e3b; }
+.s-shakeout .scard-text { color: #34d399; }
+.s-race { background: #140303; border-color: #7f1d1d; }
+.s-race .scard-text { color: #f87171; font-size: 14px; }
+.strategy-box { background: #0d1321; border: 1px solid #1a2234; border-radius: 12px; padding: 14px; }
+.strat-row { display: flex; gap: 10px; align-items: baseline; font-size: 13px; margin-bottom: 10px; line-height: 1.4; }
+.strat-row:last-child { margin-bottom: 0; }
+.strat-arrow { color: #6366f1; flex-shrink: 0; }
+.strat-km { color: #374151; min-width: 68px; font-size: 11px; }
+.strat-pace { color: #fbbf24; font-weight: 700; }
+.rest-note { margin: 10px 16px 0; background: #080d14; border: 1px solid #1a2234; border-radius: 8px; padding: 10px 12px; font-size: 11px; color: #374151; line-height: 1.8; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="race-label">Melbourne Half Marathon</div>
+  <div class="race-title">SUB 2:00 PLAN</div>
+  <div class="race-sub">19 May → 11 Oct 2026 · 21 Weeks</div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-num" id="daysLeft">—</div><div class="stat-label">Days to go</div></div>
+    <div class="stat-box"><div class="stat-num" id="weeksLeft">—</div><div class="stat-label">Weeks left</div></div>
+    <div class="stat-box"><div class="stat-num" id="pctDone">—</div><div class="stat-label">Complete</div></div>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <div class="progress-labels"><span>19 May</span><span id="progressLabel">0% done</span><span>11 Oct</span></div>
+</div>
+
+<div class="today-banner" id="todayBanner">
+  <div class="today-top">📍 Today's Session</div>
+  <div class="today-session" id="todaySession"></div>
+  <div class="today-date" id="todayDate"></div>
+</div>
+
+<div class="section">
+  <div class="section-title">Pace Guide</div>
+  <div class="pace-grid">
+    <div class="pace-card"><div class="pace-type">Easy runs</div><div class="pace-val">6:00–6:20/km</div><div class="pace-note">conversational</div></div>
+    <div class="pace-card"><div class="pace-type">Tempo runs</div><div class="pace-val">5:30–5:45/km</div><div class="pace-note">comfortably hard</div></div>
+    <div class="pace-card"><div class="pace-type">400m intervals</div><div class="pace-val">5:00–5:10/km</div><div class="pace-note">90s walk recovery</div></div>
+    <div class="pace-card"><div class="pace-type">800m intervals</div><div class="pace-val">5:10–5:20/km</div><div class="pace-note">90s walk recovery</div></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Training Plan — tap a phase, then a week</div>
+  <div id="planContainer"></div>
+</div>
+
+<div class="section">
+  <div class="section-title">Race Day Strategy</div>
+  <div class="strategy-box">
+    <div class="strat-row"><span class="strat-arrow">→</span><span class="strat-km">0–5km</span><span>Start at <span class="strat-pace">5:50/km</span> — resist going faster</span></div>
+    <div class="strat-row"><span class="strat-arrow">→</span><span class="strat-km">5–15km</span><span>Settle into <span class="strat-pace">5:38–5:42/km</span></span></div>
+    <div class="strat-row"><span class="strat-arrow">→</span><span class="strat-km">15–19km</span><span>Hold on, trust your training</span></div>
+    <div class="strat-row"><span class="strat-arrow">→</span><span class="strat-km">19–21.1km</span><span style="color:#f87171;font-weight:700">Everything you've got 🔥</span></div>
+  </div>
+</div>
+
+<div class="rest-note">
+  💤 <strong style="color:#e2e8f0">Rest days:</strong> Mon · Wed · Fri — swim, bike, yoga or full rest<br>
+  ⚠️ <strong style="color:#e2e8f0">Cutback weeks:</strong> don't skip — this is where fitness is absorbed
+</div>
+
+<script>
+const PLAN = [
+  { phase:"Phase 1", label:"Base Building", color:"#4ade80", weeks:[
+    { note:"", tue:"4km easy", thu:"4km easy", sat:"5km easy", sun:"7km easy" },
+    { note:"", tue:"4km easy", thu:"5km easy", sat:"5km easy", sun:"8km easy" },
+    { note:"", tue:"5km easy", thu:"5km easy", sat:"6km easy", sun:"9km easy" },
+    { note:"CUTBACK", tue:"4km easy", thu:"4km easy", sat:"5km easy", sun:"7km easy" },
+    { note:"", tue:"6km easy", thu:"6km easy", sat:"6km easy", sun:"11km easy" },
+    { note:"", tue:"6km easy", thu:"6km easy", sat:"7km easy", sun:"13km easy" },
+    { note:"CUTBACK", tue:"5km easy", thu:"5km easy", sat:"5km easy", sun:"10km easy" },
+  ]},
+  { phase:"Phase 2", label:"Speed & Build", color:"#fbbf24", weeks:[
+    { note:"", tue:"6×400m intervals", thu:"6km easy", sat:"5km tempo", sun:"14km easy" },
+    { note:"", tue:"6×400m intervals", thu:"7km easy", sat:"6km tempo", sun:"15km easy" },
+    { note:"", tue:"8×400m intervals", thu:"7km easy", sat:"6km tempo", sun:"16km easy" },
+    { note:"CUTBACK", tue:"6×400m intervals", thu:"5km easy", sat:"5km tempo", sun:"12km easy" },
+    { note:"", tue:"5×800m intervals", thu:"7km easy", sat:"7km tempo", sun:"17km easy" },
+    { note:"", tue:"5×800m intervals", thu:"8km easy", sat:"7km tempo", sun:"18km easy" },
+    { note:"CUTBACK", tue:"4×800m intervals", thu:"6km easy", sat:"5km tempo", sun:"14km easy" },
+  ]},
+  { phase:"Phase 3", label:"Peak", color:"#fb923c", weeks:[
+    { note:"", tue:"6×800m intervals", thu:"8km easy", sat:"8km tempo", sun:"19km easy" },
+    { note:"BIG", tue:"6×800m intervals", thu:"8km easy", sat:"8km tempo", sun:"21km easy" },
+    { note:"CUTBACK", tue:"5×800m intervals", thu:"7km easy", sat:"7km tempo", sun:"16km easy" },
+    { note:"", tue:"4×800m intervals", thu:"6km easy", sat:"6km tempo", sun:"18km easy" },
+    { note:"", tue:"4×600m intervals", thu:"6km easy", sat:"5km tempo", sun:"14km easy" },
+  ]},
+  { phase:"Taper", label:"Race Prep", color:"#c084fc", weeks:[
+    { note:"", tue:"3×600m intervals", thu:"5km easy", sat:"4km easy", sun:"10km easy" },
+    { note:"RACE", tue:"2×600m intervals", thu:"3km easy", sat:"2km shake-out", sun:"RACE DAY 🏆" },
+  ]},
+];
+
+const PLAN_START = new Date(2026, 4, 19);
+const RACE_DATE  = new Date(2026, 9, 11);
+
+function addDays(d,n){const r=new Date(d);r.setDate(r.getDate()+n);return r;}
+function fmtS(d){return d.toLocaleDateString('en-AU',{day:'numeric',month:'short'});}
+function fmtF(d){return d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});}
+function sClass(s){
+  if(s.includes('RACE'))return 's-race';
+  if(s.includes('intervals'))return 's-interval';
+  if(s.includes('tempo'))return 's-tempo';
+  if(s.includes('shake'))return 's-shakeout';
+  return 's-easy';
+}
+function sColor(s){
+  if(s.includes('RACE'))return '#f87171';
+  if(s.includes('intervals'))return '#818cf8';
+  if(s.includes('tempo'))return '#fbbf24';
+  if(s.includes('shake'))return '#34d399';
+  return '#4a5568';
+}
+
+function updateHeader(){
+  const now=new Date();now.setHours(0,0,0,0);
+  const days=Math.max(0,Math.round((RACE_DATE-now)/86400000));
+  const weeks=Math.max(0,Math.ceil(days/7));
+  const total=RACE_DATE-PLAN_START;
+  const done=Math.min(Math.max(now-PLAN_START,0),total);
+  const pct=Math.round((done/total)*100);
+  document.getElementById('daysLeft').textContent=days;
+  document.getElementById('weeksLeft').textContent=weeks;
+  document.getElementById('pctDone').textContent=pct+'%';
+  document.getElementById('progressFill').style.width=pct+'%';
+  document.getElementById('progressLabel').textContent=pct+'% done';
+}
+
+function build(){
+  const container=document.getElementById('planContainer');
+  const today=new Date();today.setHours(0,0,0,0);
+  let gi=0;
+  let curPhase=-1, curWeekKey=null;
+
+  // Find current
+  let g2=0;
+  PLAN.forEach((phase,pi)=>{
+    phase.weeks.forEach((week,wi)=>{
+      const base=addDays(PLAN_START,g2*7);
+      if(today>=base&&today<=addDays(base,5)){curPhase=pi;curWeekKey=`${pi}-${wi}`;}
+      g2++;
+    });
+  });
+
+  // Today's session
+  let g3=0;
+  outer:for(const phase of PLAN){
+    for(const week of phase.weeks){
+      const base=addDays(PLAN_START,g3*7);
+      const slots=[{d:base,s:week.tue},{d:addDays(base,2),s:week.thu},{d:addDays(base,4),s:week.sat},{d:addDays(base,5),s:week.sun}];
+      for(const {d,s} of slots){
+        if(d.getTime()===today.getTime()){
+          document.getElementById('todayBanner').style.display='block';
+          const el=document.getElementById('todaySession');
+          el.textContent=s;el.style.color=sColor(s);
+          document.getElementById('todayDate').textContent=fmtF(d);
+          break outer;
+        }
+      }
+      g3++;
+    }
+  }
+
+  PLAN.forEach((phase,pi)=>{
+    const phaseStart=gi;
+    const block=document.createElement('div');
+    block.className='phase-block';
+
+    const ph=document.createElement('div');
+    ph.className='phase-header';
+    ph.innerHTML=`<div class="phase-dot" style="background:${phase.color};box-shadow:0 0 10px ${phase.color}55"></div><div style="flex:1"><div class="phase-name">${phase.phase}</div><div class="phase-label">${phase.label}</div></div><div class="phase-count">${phase.weeks.length} wks</div><div class="chevron" id="pc${pi}">▾</div>`;
+
+    const ww=document.createElement('div');
+    ww.className='weeks-wrap'+(pi===curPhase?' open':'');
+    if(pi===curPhase)ph.querySelector('.chevron').classList.add('open');
+
+    ph.addEventListener('click',()=>{
+      const open=ww.classList.contains('open');
+      ww.classList.toggle('open',!open);
+      ph.querySelector('.chevron').classList.toggle('open',!open);
+    });
+
+    phase.weeks.forEach((week,wi)=>{
+      const wIdx=phaseStart+wi;
+      const base=addDays(PLAN_START,wIdx*7);
+      const tue=base,thu=addDays(base,2),sat=addDays(base,4),sun=addDays(base,5);
+      const isCur=`${pi}-${wi}`===curWeekKey;
+      const weekNum=wIdx+1;
+
+      const wr=document.createElement('div');
+      wr.className='week-row'+(isCur?' current':'');
+
+      const badge=week.note==='CUTBACK'?'<span class="badge badge-c">Cutback</span>':
+                  week.note==='BIG'?'<span class="badge badge-b">Big Week</span>':
+                  week.note==='RACE'?'<span class="badge badge-r">Race Week</span>':'';
+
+      const wh=document.createElement('div');
+      wh.className='week-header';
+      wh.innerHTML=`<div class="week-num${isCur?' cur':''}">WK ${weekNum}${isCur?' ←':''}</div><div style="flex:1"><div class="week-dates">${fmtS(tue)} – ${fmtS(sun)}</div>${badge}</div><div class="wchev${isCur?' open':''}">▾</div>`;
+
+      const sess=document.createElement('div');
+      sess.className='sessions'+(isCur?' open':'');
+
+      [{label:'TUE',date:tue,s:week.tue},{label:'THU',date:thu,s:week.thu},{label:'SAT',date:sat,s:week.sat},{label:'SUN',date:sun,s:week.sun}].forEach(({label,date,s})=>{
+        const isToday=date.getTime()===today.getTime();
+        const card=document.createElement('div');
+        card.className='scard '+sClass(s);
+        if(isToday)card.style.borderColor='#6366f1';
+        card.innerHTML=`<div class="scard-day">${label}${isToday?' ●':''}</div><div class="scard-date">${fmtF(date)}</div><div class="scard-text">${s}</div>`;
+        sess.appendChild(card);
+      });
+
+      wh.addEventListener('click',()=>{
+        const open=sess.classList.contains('open');
+        sess.classList.toggle('open',!open);
+        wh.querySelector('.wchev').classList.toggle('open',!open);
+      });
+
+      wr.appendChild(wh);wr.appendChild(sess);ww.appendChild(wr);
+      gi++;
+    });
+
+    block.appendChild(ph);block.appendChild(ww);container.appendChild(block);
+  });
+}
+
+updateHeader();
+build();
+</script>
+</body>
+</html>
